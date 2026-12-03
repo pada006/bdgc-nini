@@ -61,12 +61,16 @@ h2{font-size:18px;color:var(--gold);margin:28px 0 4px;letter-spacing:3px}
 .card{animation-delay:.5s}
 .row{display:flex;gap:8px;margin-top:12px;justify-content:center;flex-wrap:wrap}.btn.sm{padding:10px 14px;font-size:14px}.btn.dk{background:#1c1f35;color:var(--txt);box-shadow:0 3px 0 #0006;border:1px solid #3a4068}
 .hr{display:flex;align-items:center;gap:10px;background:#10121f;border:1px solid #2b2f4a;border-radius:10px;padding:6px 10px;margin-top:6px;text-align:left;font-size:13px;cursor:pointer}.hr img{width:34px;height:40px;object-fit:cover;object-position:top;border-radius:6px}.hr .s{margin-left:auto;font-size:11px;color:#889}.hr .c5{color:var(--gold)}.hr .c6{color:var(--cyan)}
+.pt{margin:12px 0 4px;text-align:left;font-size:13px;color:#dde;background:#0b0c18;border:1px solid #3a4068;border-radius:12px;padding:10px 12px}.pt div.l{display:flex;justify-content:space-between;margin-top:5px}.pt .b{height:14px;background:#222640;border-radius:4px;overflow:hidden;margin-top:2px}.pt .b i{display:block;height:100%;border-radius:4px;transition:width .6s;background:linear-gradient(90deg,#b8861e,#fff1b0)}.pt .b.u i{background:linear-gradient(90deg,var(--pink),var(--cyan))}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translateX(-50%);z-index:20;width:calc(100% - 28px);max-width:420px;background:linear-gradient(135deg,#ff3d9a,#7b2cff);color:#fff;font-weight:700;font-size:15px;line-height:1.5;padding:14px 16px;border-radius:16px;box-shadow:0 8px 30px #000a;animation:ti .5s cubic-bezier(.2,1.6,.4,1)}@keyframes ti{from{transform:translate(-50%,-80px) scale(.6);opacity:0}}
+.toast{display:flex;flex-direction:column;gap:10px}.toast .tx{align-self:flex-end;border:0;border-radius:14px;padding:6px 14px;font-size:13px;font-weight:700;background:#fff;color:#7b2cff;cursor:pointer;font-family:inherit}
 </style></head><body>
 <h1>妮妮：酷飒保镖系列</h1><div class="sub">盲盒珍藏 · 收集全套，掌控全场</div>
 <div class="vm"><div class="top">◆ 酷飒保镖 · 自动贩卖机 ◆</div>
 <div class="glass" id="shelves"></div>
 <div class="ctrl"><button class="btn" id="go">投币 · 抽盲盒</button></div>
-<div class="coin" id="cnt">已抽 0 次 · 隐藏款概率：稀有 8% · 超稀有 2%</div>
+<div class="coin" id="cnt">已抽 0 次 · 基础概率：稀有 8% · 超稀有 2%</div>
+<div class="pt" id="pt"></div>
 <div class="slot" id="slot"><span class="l">▼ 取货口 ▼</span></div></div>
 <div class="hint" id="hint">点击按钮，让贩卖机为你选一只盲盒</div>
 <h2>我的收藏</h2><div class="cnt" id="own">0 / 6</div><div class="grid" id="grid" style="margin-top:10px"></div>
@@ -84,9 +88,19 @@ const T=[
 {n:"保镖女帝",en:"BODYGUARD EMPRESS",r:6,w:2,a:[100,100,100],d:"【超稀有款】长发垂落，黑色长风衣随风而动，金边飞行员墨镜、胸前警徽熠熠生辉。她不需要出手，一个眼神，全场便已臣服。",q:"“我在，你就安全。”"}];
 const RT={4:"普通",5:"稀有",6:"超稀有"},COL=[["#ff3d9a","#6a1b9a"],["#27e0ff","#0b4f7a"],["#9b6bff","#3a1f7a"],["#3dffa0","#0a5a4a"],["#e8c46a","#8a5a0a"],["#ff3d9a","#27e0ff"]];
 const $=i=>document.getElementById(i);
-let own={},hist=[],draws=0,busy=false,cur=0;try{own=JSON.parse(localStorage.getItem("nini")||"{}");hist=JSON.parse(localStorage.getItem("nini_h")||"[]");draws=+localStorage.getItem("nini_n")||0}catch(e){}
-function save(){try{localStorage.setItem("nini",JSON.stringify(own));localStorage.setItem("nini_h",JSON.stringify(hist));localStorage.setItem("nini_n",draws)}catch(e){}}
-function cntT(){$("cnt").textContent="已抽 "+draws+" 次 · 隐藏款概率：稀有 8% · 超稀有 2%"}
+let own={},hist=[],draws=0,busy=false,cur=0,pity={r:0,u:0};try{own=JSON.parse(localStorage.getItem("nini")||"{}");hist=JSON.parse(localStorage.getItem("nini_h")||"[]");draws=+localStorage.getItem("nini_n")||0;pity=JSON.parse(localStorage.getItem("nini_p")||'{"r":0,"u":0}')}catch(e){}
+function save(){try{localStorage.setItem("nini",JSON.stringify(own));localStorage.setItem("nini_h",JSON.stringify(hist));localStorage.setItem("nini_n",draws);localStorage.setItem("nini_p",JSON.stringify(pity))}catch(e){}}
+function ptR(){const r=pity.r,u=pity.u;$("pt").innerHTML=`<div class="l"><span>🛡️ 稀有保底（第10抽必出稀有或以上）</span><span>${r}/9 未中</span></div><div class="b"><i style="width:${Math.min(100,r/9*100)}%"></i></div><div class="l"><span>👑 超稀有保底（60抽必出，40抽后概率递增）</span><span>${u}/59 未中</span></div><div class="b u"><i style="width:${Math.min(100,u/59*100)}%"></i></div>`}
+function pityUp(res){const wr=pity.r>=9,wu=pity.u>=59;if(res==5){pity.u=0;pity.r=0}else if(res==4){pity.r=0;pity.u++}else{pity.r++;pity.u++}save();ptR();roast(res);if(res==5&&wu)$("hint").textContent="👑 超稀有保底触发！";else if(res==4&&wr)$("hint").textContent="🛡️ 稀有保底触发！"}
+function toast(m){document.querySelectorAll(".toast").forEach(e=>e.remove());const e=document.createElement("div");e.className="toast";const p=document.createElement("span");p.textContent=m;const x=document.createElement("button");x.className="tx";x.textContent="✕ 关闭";x.onclick=()=>e.remove();e.appendChild(p);e.appendChild(x);document.body.appendChild(e)}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function roast(res){const t=T[res],c=own[res];let n=0;for(const h of hist){if(h.i==res)n++;else break}
+const nm="【"+t.n+"】";let m="";
+if(c%3==0)m=pick(["⚽ 哈哈哈！又是"+nm+"，第"+c+"只了！你是想组一支足球队吗？","⚽ "+c+"只"+nm+"？教练，阵容就这样排吗？全场都是同一张脸！😂","⚽ 同款攒了"+c+"只，再来"+(c<11?11-c:"几")+"只就能开球了，要不要先去报名联赛？","⚽ 笑死，"+nm+"×"+c+"，你是在训练“克隆军团”队吗？","⚽ 恭喜解锁成就：足球队长！目前队员："+nm+"×"+c+"，守门员还在盒子里躲着呢～"]);
+else if(c==2)m=pick(["😏 哟，"+nm+"又来了？看来你俩很有缘嘛～","🙃 第二只"+nm+"……别问，问就是贩卖机偏爱你。","😂 重复了哦！"+nm+"表示：“我来陪你了。”","🤭 又是"+nm+"！贩卖机是不是认定你只配这一款？","😜 双胞胎出现！"+nm+"×2，运气这东西果然看缘分～","🧐 "+nm+"第二只，要不要考虑换一台贩卖机？"]);
+else if(n>=3)m=pick(["😂 连续"+n+"次抽到"+nm+"！你和它签了终身合约吧？","🤣 "+n+"连"+nm+"！欧气欠费了，请尽快充值～"]);
+if(m)setTimeout(()=>toast(m),700)}
+function cntT(){$("cnt").textContent="已抽 "+draws+" 次 · 基础概率：稀有 8% · 超稀有 2%"}
 function boxHTML(i,s){const c=COL[i];return `<div class="bx ${s||""}" style="--c1:${c[0]};--c2:${c[1]}">?</div>`}
 const order=[0,3,1,5,2,4,3,1,0];
 $("shelves").innerHTML=[0,1,2].map(r=>`<div class="shelf">${order.slice(r*3,r*3+3).map((i,k)=>boxHTML(i)).join("")}</div>`).join("");
@@ -98,17 +112,17 @@ const bars=["魅力","守护","机敏"].map((n,k)=>`<div><span>${n}</span><b>${t
 $("hero").style.setProperty("--g",g);$("hero").innerHTML=`<img src="${IMG[i]}" alt="${t.n}">${fresh?'<div class="nw">'+(t.r==6?"超稀有降临！":t.r==5?"稀有出现！":"NEW！")+'</div>':""}<div class="ti">${t.n} · 妮妮</div>`;
 $("in").innerHTML=`<div class="tag"><span>NO.0${i+1} / 06</span><span class="rar c${t.r}">${t.r==6?"★★★ ":t.r==5?"★★ ":"★ "}${RT[t.r]}</span></div><h3>${t.n} · 妮妮</h3><div class="en">${t.en}</div><p>${t.d}</p><p class="q">${t.q}</p><div class="st">${bars}</div><div class="en" style="margin-top:12px;text-align:center">酷飒保镖系列 · 收集卡 · 0${i+1}/06</div>`;
 $("mask").classList.add("on");$("mask").scrollTop=0;if(fresh)conf(t.r==6?60:t.r==5?40:22,t.r==6?["✨","💎","🌈","⭐","💖"]:t.r==5?["✨","⭐","🪙"]:["🕶️","⭐","🎉"])}
-function roll(){let r=Math.random()*100,s=0;for(let i=0;i<6;i++){s+=T[i].w;if(r<s)return i}return 0}
+function roll(){const u=pity.u,pU=u>=59?100:2+(u>=40?(u-39)*3:0);if(Math.random()*100<pU)return 5;if(pity.r>=9)return 4;if(Math.random()*100<8.7)return 4;return Math.floor(Math.random()*4)}
 $("go").onclick=()=>{if(busy)return;busy=true;$("go").disabled=true;const res=roll();$("hint").textContent="贩卖机选货中…";
 const bs=[...document.querySelectorAll(".bx")];let k=0;const tm=setInterval(()=>{bs.forEach(b=>b.classList.remove("hit"));bs[k++%bs.length].classList.add("hit")},230);
 setTimeout(()=>{clearInterval(tm);bs.forEach(b=>b.classList.remove("hit"));$("hint").textContent="咚！盲盒掉下来了";
 const c=COL[res],sl=$("slot");const d=document.createElement("div");d.className="drop fall";d.style.setProperty("--c1",c[0]);d.style.setProperty("--c2",c[1]);d.textContent="?";sl.appendChild(d);
 setTimeout(()=>{d.className="drop shake";$("hint").textContent="盲盒正在自动拆开…"},900);
-setTimeout(()=>{d.remove();draws++;own[res]=(own[res]||0)+1;hist.unshift({i:res,t:Date.now()});hist=hist.slice(0,20);save();cntT();renderHist();$("hint").textContent=T[res].r>4?"✨ 恭喜！抽中"+RT[T[res].r]+"款！":"点击按钮，再来一只";grid();show(res,true);busy=false;$("go").disabled=false},1900);
+setTimeout(()=>{d.remove();draws++;own[res]=(own[res]||0)+1;hist.unshift({i:res,t:Date.now()});hist=hist.slice(0,20);save();cntT();renderHist();$("hint").textContent=T[res].r>4?"✨ 恭喜！抽中"+RT[T[res].r]+"款！":"点击按钮，再来一只";pityUp(res);grid();show(res,true);busy=false;$("go").disabled=false},1900);
 },2400)};
 $("x").onclick=()=>$("mask").classList.remove("on");
 function renderHist(){$("hist").innerHTML=hist.length?hist.map(h=>{const t=T[h.i],d=new Date(h.t),p=n=>String(n).padStart(2,"0");return `<div class="hr" data-i="${h.i}"><img src="${IMG[h.i]}" alt=""><span>${t.n}</span><span class="c${t.r}">${t.r>4?"★ "+RT[t.r]:""}</span><span class="s">${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}</span></div>`}).join(""):'<div class="cnt">还没有抽取记录，去投币吧！</div>';document.querySelectorAll(".hr").forEach(e=>e.onclick=()=>show(+e.dataset.i))}
-let rt;$("rs").onclick=()=>{if($("rs").dataset.s){clearTimeout(rt);own={};hist=[];draws=0;try{localStorage.removeItem("nini");localStorage.removeItem("nini_h");localStorage.removeItem("nini_n")}catch(e){}$("rs").dataset.s="";$("rs").textContent="🗑️ 重置全部，重新开始";grid();renderHist();cntT();$("hint").textContent="已重置，重新开始收集吧！"}else{$("rs").dataset.s=1;$("rs").textContent="⚠️ 再点一次确认重置";rt=setTimeout(()=>{$("rs").dataset.s="";$("rs").textContent="🗑️ 重置全部，重新开始"},3000)}};
+let rt;$("rs").onclick=()=>{if($("rs").dataset.s){clearTimeout(rt);own={};hist=[];draws=0;pity={r:0,u:0};ptR();try{localStorage.removeItem("nini_p");localStorage.removeItem("nini");localStorage.removeItem("nini_h");localStorage.removeItem("nini_n")}catch(e){}$("rs").dataset.s="";$("rs").textContent="🗑️ 重置全部，重新开始";grid();renderHist();cntT();ptR();$("hint").textContent="已重置，重新开始收集吧！"}else{$("rs").dataset.s=1;$("rs").textContent="⚠️ 再点一次确认重置";rt=setTimeout(()=>{$("rs").dataset.s="";$("rs").textContent="🗑️ 重置全部，重新开始"},3000)}};
 function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
 function wrap(x,tx,px,py,mw,lh){let l="",y=py;for(const ch of tx){if(x.measureText(l+ch).width>mw){x.fillText(l,px,y);l=ch;y+=lh}else l+=ch}x.fillText(l,px,y);return y}
 function frame(i){return new Promise(ok=>{const t=T[i],W=600,H=960,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d"),F='"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif';
