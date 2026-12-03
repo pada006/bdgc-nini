@@ -94,11 +94,21 @@ function ptR(){const r=pity.r,u=pity.u;$("pt").innerHTML=`<div class="l"><span>�
 function pityUp(res){const wr=pity.r>=9,wu=pity.u>=59;if(res==5){pity.u=0;pity.r=0}else if(res==4){pity.r=0;pity.u++}else{pity.r++;pity.u++}save();ptR();roast(res);if(res==5&&wu)$("hint").textContent="👑 超稀有保底触发！";else if(res==4&&wr)$("hint").textContent="🛡️ 稀有保底触发！"}
 function toast(m){document.querySelectorAll(".toast").forEach(e=>e.remove());const e=document.createElement("div");e.className="toast";const p=document.createElement("span");p.textContent=m;const x=document.createElement("button");x.className="tx";x.textContent="✕ 关闭";x.onclick=()=>e.remove();e.appendChild(p);e.appendChild(x);document.body.appendChild(e)}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
-function roast(res){const t=T[res],c=own[res];let n=0;for(const h of hist){if(h.i==res)n++;else break}
-const nm="【"+t.n+"】";let m="";
-if(c%3==0)m=pick(["⚽ 哈哈哈！又是"+nm+"，第"+c+"只了！你是想组一支足球队吗？","⚽ "+c+"只"+nm+"？教练，阵容就这样排吗？全场都是同一张脸！😂","⚽ 同款攒了"+c+"只，再来"+(c<11?11-c:"几")+"只就能开球了，要不要先去报名联赛？","⚽ 笑死，"+nm+"×"+c+"，你是在训练“克隆军团”队吗？","⚽ 恭喜解锁成就：足球队长！目前队员："+nm+"×"+c+"，守门员还在盒子里躲着呢～"]);
-else if(c==2)m=pick(["😏 哟，"+nm+"又来了？看来你俩很有缘嘛～","🙃 第二只"+nm+"……别问，问就是贩卖机偏爱你。","😂 重复了哦！"+nm+"表示：“我来陪你了。”","🤭 又是"+nm+"！贩卖机是不是认定你只配这一款？","😜 双胞胎出现！"+nm+"×2，运气这东西果然看缘分～","🧐 "+nm+"第二只，要不要考虑换一台贩卖机？"]);
-else if(n>=3)m=pick(["😂 连续"+n+"次抽到"+nm+"！你和它签了终身合约吧？","🤣 "+n+"连"+nm+"！欧气欠费了，请尽快充值～"]);
+function roast(res){const t=T[res],c=own[res];if(c<2&&!0){}let n=0;for(const h of hist){if(h.i==res)n++;else break}
+const nm="【"+t.n+"】",L={
+2:["😏 第 2 只"+nm+"！贩卖机是不是认定你只配这一款？","🙃 "+nm+"×2……别问，问就是你俩有缘。","😜 双胞胎出现！"+nm+"×2，运气这东西果然看缘分～","🧐 第 2 只"+nm+"，要不要考虑换一台贩卖机？"],
+3:["⚽ 哈哈哈！"+nm+"×3，你是想组一支足球队吗？","⚽ 3 只"+nm+"了，三人小组赛可以开打了，对手都不用请，全是它自己！","⚽ "+nm+"×3！教练，阵容就这样排吗？全场同一张脸！😂"],
+4:["🤣 "+nm+"×4！四后卫阵型已经排好了，前锋呢？","⚽ 第 4 只"+nm+"……你这是在练“克隆军团队”吗？","😂 4 只"+nm+"，建议你直接给它们起名：甲乙丙丁。"],
+5:["🏀 "+nm+"×5！五人制都凑齐了，欧气呢？别藏了！","⚽ 5 只"+nm+"，五人制足球队正式成立！队长：贩卖机的“偏爱”。","🤡 第 5 只"+nm+"，你和它是不是签了“终身合约”？"],
+6:["⚽ "+nm+"×6！半支足球队了，剩下的位置留给运气，不过它好像没来。","😭 6 只"+nm+"……要不我替你给贩卖机写封投诉信？","🤣 第 6 只"+nm+"，替补席都够坐满了，其他款呢？离家出走了？"],
+7:["🔥 "+nm+"×7！七人制足球队集结完毕，裁判都看呆了～","😂 7 只"+nm+"，你是在收集“同款”还是在开连锁店？","🙄 第 7 只"+nm+"，贩卖机：“这个人我记住了。”"],
+8:["🤡 "+nm+"×8！这已经不是巧合，是你和它的“官方认证缘分”。","😱 8 只"+nm+"，再来 3 只你就能开球了，要不要先去报名联赛？","🤣 第 8 只"+nm+"，其他款看到这数字都在窃笑。"],
+9:["⚽ "+nm+"×9！离满编只差 2 只了，冲啊教练！","😭 9 只"+nm+"……运气被谁偷走了？我帮你报警？","🤣 "+nm+"×9，你是不是在贩卖机里留了“个人签名”？"],
+10:["🔥 "+nm+"×10！只差 1 只就是满编足球队了，你离“传奇队长”仅一步之遥！","😂 第 10 只"+nm+"，不是我说，你该去买张彩票——开玩笑，大概也只会中同一张。","🤡 10 只"+nm+"，贩卖机已经把你列为“VIP同款用户”。"],
+11:["🏆 整整 11 只"+nm+"！足球队正式成军！教练就是你，输了也怪你～😂","⚽ "+nm+"×11，满编完成！可惜守门员也是同一张脸，不会扑球。","🎉 恭喜解锁成就：“全场都是我”！11 只"+nm+"，队名建议：“重复者联盟”。"]};
+let m="";const k=c>=12?0:c;const ps=c>=12?["🏟️ 第 "+c+" 只"+nm+"！足球队、替补席、啦啦队、球迷全是它，你已经自成一个“同款联盟”了。","🤡 "+nm+"×"+c+"……你是在经营“同款批发店”吗？","😱 "+c+" 只"+nm+"！贩卖机：“求求你换一款吧。”","🤣 第 "+c+" 只"+nm+"，建议直接把它设为你的“本命”，反正也没得选。"]:L[k];
+if(ps)m=pick(ps);if(m&&n>=3)m+="（还是连续 "+n+" 次！😂）";
+else if(!m&&n>=3)m="😂 连续 "+n+" 次抽到"+nm+"！欧气欠费了，请尽快充值～";
 if(m)setTimeout(()=>toast(m),700)}
 function cntT(){$("cnt").textContent="已抽 "+draws+" 次 · 基础概率：稀有 8% · 超稀有 2%"}
 function boxHTML(i,s){const c=COL[i];return `<div class="bx ${s||""}" style="--c1:${c[0]};--c2:${c[1]}">?</div>`}
