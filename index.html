@@ -64,6 +64,7 @@ h2{font-size:18px;color:var(--gold);margin:28px 0 4px;letter-spacing:3px}
 .pt{margin:12px 0 4px;text-align:left;font-size:13px;color:#dde;background:#0b0c18;border:1px solid #3a4068;border-radius:12px;padding:10px 12px}.pt div.l{display:flex;justify-content:space-between;margin-top:5px}.pt .b{height:14px;background:#222640;border-radius:4px;overflow:hidden;margin-top:2px}.pt .b i{display:block;height:100%;border-radius:4px;transition:width .6s;background:linear-gradient(90deg,#b8861e,#fff1b0)}.pt .b.u i{background:linear-gradient(90deg,var(--pink),var(--cyan))}
 .toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translateX(-50%);z-index:20;width:calc(100% - 28px);max-width:420px;background:linear-gradient(135deg,#ff3d9a,#7b2cff);color:#fff;font-weight:700;font-size:15px;line-height:1.5;padding:14px 16px;border-radius:16px;box-shadow:0 8px 30px #000a;animation:ti .5s cubic-bezier(.2,1.6,.4,1)}@keyframes ti{from{transform:translate(-50%,-80px) scale(.6);opacity:0}}
 .toast{display:flex;flex-direction:column;gap:10px}.toast .tx{align-self:flex-end;border:0;border-radius:14px;padding:6px 14px;font-size:13px;font-weight:700;background:#fff;color:#7b2cff;cursor:pointer;font-family:inherit}
+.plain .hero,.plain .card,.plain .hero img{animation:none!important}.plain .hero:before{display:none}.plain .card.r6{animation:rb 3s linear infinite!important}
 </style></head><body>
 <h1>妮妮：酷飒保镖系列</h1><div class="sub">盲盒珍藏 · 收集全套，掌控全场</div>
 <div class="vm"><div class="top">◆ 酷飒保镖 · 自动贩卖机 ◆</div>
@@ -117,7 +118,7 @@ $("shelves").innerHTML=[0,1,2].map(r=>`<div class="shelf">${order.slice(r*3,r*3+
 function grid(){let n=0;$("grid").innerHTML=T.map((t,i)=>{const h=own[i];if(h)n++;return `<div class="cell ${h?"":"lock"} ${t.r>4?"r"+t.r:""}" data-i="${i}"><img src="${IMG[i]}" alt=""><div class="n">${h?t.n+" ×"+h:"？？？"}</div></div>`}).join("");$("own").textContent=n+" / 6 已集齐"+(n==6?" 🎉 掌控全场！":"");
 document.querySelectorAll(".cell").forEach(c=>c.onclick=()=>{const i=+c.dataset.i;if(own[i])show(i)})}
 function conf(n,em){for(let k=0;k<n;k++){const e=document.createElement("div");e.className="cf";e.textContent=em[k%em.length];e.style.left=Math.random()*100+"vw";e.style.animationDuration=(2+Math.random()*2)+"s";e.style.animationDelay=Math.random()*.8+"s";document.body.appendChild(e);setTimeout(()=>e.remove(),5000)}}
-function show(i,fresh){cur=i;const t=T[i],g=["#27e0ff","#e8c46a","#ff3d9a"][t.r-4];$("card").className="card "+(t.r>4?"r"+t.r:"");
+function show(i,fresh,dup){cur=i;$("mask").classList.toggle("plain",!!dup);const t=T[i],g=["#27e0ff","#e8c46a","#ff3d9a"][t.r-4];$("card").className="card "+(t.r>4?"r"+t.r:"");
 const bars=["魅力","守护","机敏"].map((n,k)=>`<div><span>${n}</span><b>${t.a[k]}</b><div class="bar"><i style="width:${t.a[k]}%"></i></div></div>`).join("");
 $("hero").style.setProperty("--g",g);$("hero").innerHTML=`<img src="${IMG[i]}" alt="${t.n}">${fresh?'<div class="nw">'+(t.r==6?"超稀有降临！":t.r==5?"稀有出现！":"NEW！")+'</div>':""}<div class="ti">${t.n} · 妮妮</div>`;
 $("in").innerHTML=`<div class="tag"><span>NO.0${i+1} / 06</span><span class="rar c${t.r}">${t.r==6?"★★★ ":t.r==5?"★★ ":"★ "}${RT[t.r]}</span></div><h3>${t.n} · 妮妮</h3><div class="en">${t.en}</div><p>${t.d}</p><p class="q">${t.q}</p><div class="st">${bars}</div><div class="en" style="margin-top:12px;text-align:center">酷飒保镖系列 · 收集卡 · 0${i+1}/06</div>`;
@@ -128,7 +129,7 @@ const bs=[...document.querySelectorAll(".bx")];let k=0;const tm=setInterval(()=>
 setTimeout(()=>{clearInterval(tm);bs.forEach(b=>b.classList.remove("hit"));$("hint").textContent="咚！盲盒掉下来了";
 const c=COL[res],sl=$("slot");const d=document.createElement("div");d.className="drop fall";d.style.setProperty("--c1",c[0]);d.style.setProperty("--c2",c[1]);d.textContent="?";sl.appendChild(d);
 setTimeout(()=>{d.className="drop shake";$("hint").textContent="盲盒正在自动拆开…"},900);
-setTimeout(()=>{d.remove();draws++;own[res]=(own[res]||0)+1;hist.unshift({i:res,t:Date.now()});hist=hist.slice(0,20);save();cntT();renderHist();$("hint").textContent=T[res].r>4?"✨ 恭喜！抽中"+RT[T[res].r]+"款！":"点击按钮，再来一只";pityUp(res);grid();show(res,true);busy=false;$("go").disabled=false},1900);
+setTimeout(()=>{d.remove();draws++;own[res]=(own[res]||0)+1;hist.unshift({i:res,t:Date.now()});hist=hist.slice(0,20);save();cntT();renderHist();$("hint").textContent=T[res].r>4?"✨ 恭喜！抽中"+RT[T[res].r]+"款！":"点击按钮，再来一只";pityUp(res);grid();show(res,own[res]==1,own[res]>1);busy=false;$("go").disabled=false},1900);
 },2400)};
 $("x").onclick=()=>$("mask").classList.remove("on");
 function renderHist(){$("hist").innerHTML=hist.length?hist.map(h=>{const t=T[h.i],d=new Date(h.t),p=n=>String(n).padStart(2,"0");return `<div class="hr" data-i="${h.i}"><img src="${IMG[h.i]}" alt=""><span>${t.n}</span><span class="c${t.r}">${t.r>4?"★ "+RT[t.r]:""}</span><span class="s">${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}</span></div>`}).join(""):'<div class="cnt">还没有抽取记录，去投币吧！</div>';document.querySelectorAll(".hr").forEach(e=>e.onclick=()=>show(+e.dataset.i))}
